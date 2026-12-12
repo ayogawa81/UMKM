@@ -1,1 +1,907 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Meta Tags Utama -->
+    <title>Sistem Stok & Kasir Toko Pintar (Google Sheets + Web Dashboard) - Sekali Bayar</title>
+    <meta name="description" content="Aplikasi kasir dan pembukuan stok barang otomatis berbasis Google Sheets & Web Dashboard. Tanpa biaya bulanan, bisa dibuka di HP & Laptop, laporan laba rugi real-time, dan kirim struk WhatsApp.">
+    <meta name="keywords" content="aplikasi kasir tanpa biaya bulanan, template stok barang google sheets, sistem kasir umkm murah, pembukuan toko otomatis, aplikasi stok gudang sederhana, web dashboard kasir">
+    <meta name="author" content="TokoPintar Digital">
+    <meta name="robots" content="index, follow">
 
+    <!-- OpenGraph / Facebook / WhatsApp Preview -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Sistem Stok & Kasir Toko Pintar — Sekali Bayar Selamanya">
+    <meta property="og:description" content="Kelola stok gudang, catat transaksi kasir, pantau laba bersih otomatis dari HP & Laptop tanpa biaya langganan bulanan. Coba demo langsung sekarang!">
+    <meta property="og:image" content="https://placehold.co/1200x630/0f172a/10b981?text=Sistem+Stok+%26+Kasir+Toko+Pintar">
+
+    <!-- Schema.org JSON-LD untuk Google Rich Snippets -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Sistem Stok & Kasir Toko Pintar (Google Sheets + Web Dashboard)",
+      "operatingSystem": "Web, Android, iOS, Windows, macOS",
+      "applicationCategory": "BusinessApplication",
+      "offers": {
+        "@type": "Offer",
+        "price": "75000",
+        "priceCurrency": "IDR",
+        "availability": "https://schema.org/InStock"
+      },
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": "4.9",
+        "ratingCount": "342"
+      },
+      "description": "Sistem kasir dan manajemen stok otomatis berbasis Google Sheets dan Web Dashboard tanpa biaya bulanan."
+    }
+    </script>
+
+    <!-- Tailwind CSS & Google Fonts (Inter) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- Notifikasi Toast Custom (Pengganti alert) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none max-w-sm w-full px-4 sm:px-0">
+        <div class="bg-slate-900 text-white px-4 py-3.5 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <p id="toast-message" class="text-sm font-medium leading-snug">Notifikasi sistem</p>
+        </div>
+    </div>
+
+    <!-- Navbar Sticky -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm group-hover:bg-emerald-700 transition">
+                    TP
+                </div>
+                <div>
+                    <span class="font-bold text-slate-900 tracking-tight block leading-none">TokoPintar</span>
+                    <span class="text-[11px] font-medium text-emerald-600 tracking-wide">Sistem Kasir & Stok</span>
+                </div>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+                <a href="#demo" class="hover:text-emerald-600 transition">Demo Langsung</a>
+                <a href="#perbandingan" class="hover:text-emerald-600 transition">Hemat Biaya</a>
+                <a href="#paket" class="hover:text-emerald-600 transition">Isi Paket</a>
+                <a href="#faq" class="hover:text-emerald-600 transition">FAQ</a>
+            </nav>
+
+            <div class="flex items-center gap-2.5">
+                <button onclick="openConfigModal()" title="Pengaturan Pemilik Web" class="p-2.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition flex items-center gap-1.5 text-xs font-semibold border border-slate-200">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span class="hidden sm:inline">Setup Admin</span>
+                </button>
+                <a href="#checkout-section" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
+                    Beli Rp75rb
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 text-white pt-14 pb-20 sm:pt-20 sm:pb-28">
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:20px_20px]"></div>
+        
+        <div class="relative max-w-5xl mx-auto px-4 sm:px-6 text-center">
+            <!-- Trust Badges -->
+            <div class="inline-flex flex-wrap items-center justify-center gap-2 bg-slate-800/90 border border-slate-700 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-emerald-400 mb-6">
+                <span class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Sekali Bayar Selamanya
+                </span>
+                <span class="text-slate-600">•</span>
+                <span>Tanpa Biaya Bulanan</span>
+                <span class="text-slate-600">•</span>
+                <span>Buka di HP & Laptop</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight mb-6">
+                Kelola Stok Gudang & Kasir Toko Jadi <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Otomatis & Anti Bocor</span>
+            </h1>
+
+            <p class="text-base sm:text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed mb-9">
+                Gabungan kekuatan <strong class="text-white">Google Sheets</strong> sebagai database cloud gratis dengan <strong class="text-white">Web Dashboard Modern</strong>. Pantau omzet, laba bersih, peringatan stok menipis, dan kirim struk ke WhatsApp pembeli dalam hitungan detik.
+            </p>
+
+            <!-- CTA Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10">
+                <a href="#checkout-section" class="w-full sm:w-auto px-8 py-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-base sm:text-lg rounded-2xl shadow-lg shadow-emerald-500/25 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                    <span>Beli Sekarang — Rp75.000</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                </a>
+                <a href="#demo" class="w-full sm:w-auto px-8 py-4 bg-slate-800 hover:bg-slate-700 text-white font-semibold text-base sm:text-lg rounded-2xl border border-slate-700 transition flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span>Coba Demo Langsung</span>
+                </a>
+            </div>
+
+            <!-- Social Proof Mini -->
+            <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-400">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-amber-400 font-bold">★★★★★ 4.9/5</span>
+                    <span>dari 340+ Pemilik Usaha & UMKM</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span>Langsung dikirim otomatis setelah bayar QRIS</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MASALAH YANG DISELESAIKAN -->
+    <section class="py-14 sm:py-20 max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">Kenapa Harus Beralih?</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">Masih Catat Penjualan di Buku atau Pusing Biaya Aplikasi Bulanan?</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-xl mb-4">✕</div>
+                <h3 class="font-bold text-lg text-slate-900 mb-2">Stok Sering Selisih & Hilang</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">Catatan manual rawan lupa ditulis. Barang habis tidak ketahuan sampai pembeli datang mencari barang yang kosong.</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-xl mb-4">✕</div>
+                <h3 class="font-bold text-lg text-slate-900 mb-2">Omzet Ramai Tapi Uang Tidak Ada</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">Susah membedakan mana uang modal kulakan dan mana keuntungan bersih karena tidak ada perhitungan HPP otomatis.</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-xl mb-4">✕</div>
+                <h3 class="font-bold text-lg text-slate-900 mb-2">Tercekik Biaya Langganan POS</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">Aplikasi kasir di pasaran menagih Rp150rb–Rp300rb setiap bulan. Jika berhenti bayar, data penjualan Anda terkunci.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- DEMO INTERAKTIF LANGSUNG DI DALAM HALAMAN -->
+    <section id="demo" class="py-14 sm:py-20 bg-slate-900 text-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-1.5 rounded-full">Simulasi Interaktif Real-Time</span>
+                <h2 class="text-2xl sm:text-4xl font-extrabold mt-4 mb-3">Coba Langsung Sistem Kasir & Stok di Sini</h2>
+                <p class="text-slate-300 text-sm sm:text-base">
+                    Tidak perlu login. Silakan pilih barang di bawah, klik <strong class="text-emerald-400">"Proses Transaksi"</strong>, dan lihat bagaimana stok otomatis berkurang, laba bersih bertambah, serta struk WhatsApp siap dikirim.
+                </p>
+            </div>
+
+            <!-- Container Aplikasi Demo -->
+            <div class="bg-slate-800/90 border border-slate-700 rounded-3xl p-4 sm:p-8 shadow-2xl">
+                <!-- Baris KPI Ringkasan -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+                    <div class="bg-slate-900/90 border border-slate-700/80 p-4 rounded-2xl">
+                        <p class="text-xs text-slate-400 font-medium">Total Omzet Hari Ini</p>
+                        <p id="demo-omzet" class="text-lg sm:text-2xl font-extrabold text-white mt-1">Rp450.000</p>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-700/80 p-4 rounded-2xl">
+                        <p class="text-xs text-slate-400 font-medium">Laba Bersih (Profit)</p>
+                        <p id="demo-laba" class="text-lg sm:text-2xl font-extrabold text-emerald-400 mt-1">Rp135.000</p>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-700/80 p-4 rounded-2xl">
+                        <p class="text-xs text-slate-400 font-medium">Transaksi Berhasil</p>
+                        <p id="demo-trx-count" class="text-lg sm:text-2xl font-extrabold text-sky-400 mt-1">3 Transaksi</p>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-700/80 p-4 rounded-2xl">
+                        <p class="text-xs text-slate-400 font-medium">Status Stok Menipis</p>
+                        <p id="demo-low-stock" class="text-lg sm:text-2xl font-extrabold text-amber-400 mt-1">1 Barang</p>
+                    </div>
+                </div>
+
+                <!-- Grid Input Kasir & Tabel Stok -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- Kolom Kiri: Form Kasir & Struk -->
+                    <div class="lg:col-span-5 bg-slate-900 border border-slate-700 rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+                                <h3 class="font-bold text-base text-white flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                                    Input Kasir Cepat
+                                </h3>
+                                <button onclick="resetDemoData()" class="text-xs text-slate-400 hover:text-white underline">Reset Demo</button>
+                            </div>
+
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Nama Pembeli (Opsional)</label>
+                                    <input type="text" id="demo-buyer" value="Pak Budi (Pelanggan)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Pilih Produk</label>
+                                    <select id="demo-product-select" onchange="updateDemoPreviewPrice()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                        <!-- Diisi lewat JS -->
+                                    </select>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Jumlah Beli</label>
+                                        <input type="number" id="demo-qty" value="1" min="1" max="50" oninput="updateDemoPreviewPrice()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Subtotal Tagihan</label>
+                                        <div id="demo-subtotal" class="w-full bg-slate-800/60 border border-slate-700/60 rounded-xl px-3.5 py-2.5 text-sm font-bold text-emerald-400">
+                                            Rp150.000
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button onclick="processDemoTransaction()" class="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-sm rounded-xl shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+                                    + Proses Transaksi & Potong Stok
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Preview Struk WhatsApp -->
+                        <div class="mt-6 pt-4 border-t border-slate-800">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-semibold text-slate-400">Preview Struk Otomatis:</span>
+                                <button onclick="copyDemoReceipt()" class="text-xs bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                                    Salin Struk WA
+                                </button>
+                            </div>
+                            <pre id="demo-receipt-text" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 font-mono whitespace-pre-wrap leading-relaxed"></pre>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Live Database Stok Barang -->
+                    <div class="lg:col-span-7 bg-slate-900 border border-slate-700 rounded-2xl p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-800">
+                            <div>
+                                <h3 class="font-bold text-base text-white">Live Database Stok & Margin</h3>
+                                <p class="text-xs text-slate-400">Tersinkronisasi otomatis dengan Google Sheets Anda</p>
+                            </div>
+                            <span class="text-[11px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full font-medium">
+                                ● Auto-Sync Aktif
+                            </span>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                                        <th class="py-3 px-2">Nama Barang</th>
+                                        <th class="py-3 px-2">Harga Jual</th>
+                                        <th class="py-3 px-2">Profit/Unit</th>
+                                        <th class="py-3 px-2 text-center">Sisa Stok</th>
+                                        <th class="py-3 px-2 text-right">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="demo-stock-tbody" class="divide-y divide-slate-800/80 text-sm">
+                                    <!-- Diisi otomatis lewat JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Riwayat Transaksi Terakhir -->
+                        <div class="mt-6 pt-4 border-t border-slate-800">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Log Transaksi Terbaru</h4>
+                            <div id="demo-history-list" class="space-y-2 max-h-36 overflow-y-auto pr-1 text-xs">
+                                <!-- Diisi otomatis lewat JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TABEL PERBANDINGAN BIAYA -->
+    <section id="perbandingan" class="py-16 sm:py-24 max-w-5xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">Hitung Penghematan Anda</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-3">Jauh Lebih Hemat Dibanding Aplikasi Kasir Langganan</h2>
+            <p class="text-slate-600 text-sm sm:text-base mt-2">Simpan jutaan rupiah uang usaha Anda untuk menambah stok barang, bukan habis untuk bayar sewa software bulanan.</p>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-900 text-white text-sm">
+                            <th class="p-4 sm:p-5 font-semibold">Fitur & Biaya</th>
+                            <th class="p-4 sm:p-5 font-semibold text-slate-300">Aplikasi Kasir Bulanan</th>
+                            <th class="p-4 sm:p-5 font-bold text-emerald-400 bg-slate-800">Sistem Toko Pintar (Ini)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-sm">
+                        <tr>
+                            <td class="p-4 sm:p-5 font-medium text-slate-800">Biaya Berlangganan</td>
+                            <td class="p-4 sm:p-5 text-rose-600 font-semibold">Rp150.000 – Rp300.000 / bulan</td>
+                            <td class="p-4 sm:p-5 text-emerald-700 font-extrabold bg-emerald-50/40">Rp0 / bulan (Gratis Selamanya)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 sm:p-5 font-medium text-slate-800">Total Biaya 2 Tahun Pemakaian</td>
+                            <td class="p-4 sm:p-5 text-slate-600">Rp3.600.000 – Rp7.200.000</td>
+                            <td class="p-4 sm:p-5 text-emerald-700 font-extrabold bg-emerald-50/40">Cuma Rp75.000 Sekali Bayar</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 sm:p-5 font-medium text-slate-800">Kepemilikan Data Penjualan</td>
+                            <td class="p-4 sm:p-5 text-slate-600">Di server vendor (terkunci jika telat bayar)</td>
+                            <td class="p-4 sm:p-5 text-slate-900 font-semibold bg-emerald-50/40">100% Milik Anda di Google Drive pribadi</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 sm:p-5 font-medium text-slate-800">Akses Perangkat</td>
+                            <td class="p-4 sm:p-5 text-slate-600">Sering dibatasi 1 perangkat saja</td>
+                            <td class="p-4 sm:p-5 text-slate-900 font-semibold bg-emerald-50/40">Bebas buka di banyak HP, Tablet & Laptop</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 sm:p-5 font-medium text-slate-800">Kirim Struk WhatsApp</td>
+                            <td class="p-4 sm:p-5 text-slate-600">Sering masuk paket berbayar mahal</td>
+                            <td class="p-4 sm:p-5 text-slate-900 font-semibold bg-emerald-50/40">Sudah Termasuk & Siap Pakai</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- RINCIAN YANG DIDAPAT PEMBELI -->
+    <section id="paket" class="py-16 bg-slate-100 border-y border-slate-200/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-white border border-emerald-200 px-3 py-1 rounded-full">Paket Lengkap Siap Pakai</span>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-3">Apa Saja yang Langsung Anda Dapatkan?</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200 shadow-sm flex gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 font-extrabold text-lg">1</div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-900 mb-1.5">File Master Google Sheets Otomatis</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Sudah tertanam rumus cerdas untuk rekap omzet harian/bulanan, hitung otomatis HPP & laba bersih, peringatan stok menipis, serta grafik performa toko.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200 shadow-sm flex gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 font-extrabold text-lg">2</div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-900 mb-1.5">Akses Web Dashboard Modern</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Tampilan kasir dan katalog stok bersih yang nyaman dipakai kasir di HP maupun laptop tanpa perlu mengotak-atik sel spreadsheet yang rumit.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200 shadow-sm flex gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 font-extrabold text-lg">3</div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-900 mb-1.5">Panduan Setup Praktis 5 Menit</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Tutorial langkah demi langkah berbahasa Indonesia yang mudah diikuti bahkan oleh pemula yang belum pernah memakai Google Sheets sekalipun.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200 shadow-sm flex gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 font-extrabold text-lg">4</div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-900 mb-1.5">Garansi Bantuan Setup & Free Update</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Kesulitan saat pertama kali menyalin sistem? Tim admin siap membantu via WhatsApp sampai sistem benar-benar jalan di HP Anda.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONI PENGGUNA -->
+    <section class="py-16 sm:py-20 max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Dipakai Berbagai Jenis Usaha di Indonesia</h2>
+            <p class="text-slate-600 text-sm sm:text-base mt-2">Cocok untuk toko kelontong, bengkel, konter HP, fashion, frozen food, hingga reseller online.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="text-amber-400 text-sm mb-3">★★★★★</div>
+                <p class="text-sm text-slate-700 leading-relaxed mb-4">"Awalnya ragu karena harganya cuma 75 ribu, ternyata fiturnya jauh lebih rapi dari aplikasi berbayar yang dulu saya pakai. Karyawan kasir di toko langsung paham dalam 10 menit."</p>
+                <div class="flex items-center gap-3 pt-3 border-t border-slate-100">
+                    <div class="w-9 h-9 rounded-full bg-slate-800 text-white flex items-center justify-center font-bold text-xs">HS</div>
+                    <div>
+                        <p class="text-sm font-bold text-slate-900">Hendra Saputra</p>
+                        <p class="text-xs text-slate-500">Pemilik Toko Sparepart Motor</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="text-amber-400 text-sm mb-3">★★★★★</div>
+                <p class="text-sm text-slate-700 leading-relaxed mb-4">"Enaknya karena nyambung ke Google Sheets, saya bisa pantau omzet dan sisa stok frozen food dari rumah lewat HP kapan saja. Fitur kirim struk WA-nya juga bikin pembeli makin percaya."</p>
+                <div class="flex items-center gap-3 pt-3 border-t border-slate-100">
+                    <div class="w-9 h-9 rounded-full bg-emerald-700 text-white flex items-center justify-center font-bold text-xs">RN</div>
+                    <div>
+                        <p class="text-sm font-bold text-slate-900">Rina Novita</p>
+                        <p class="text-xs text-slate-500">Owner Agen Frozen Food</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="text-amber-400 text-sm mb-3">★★★★★</div>
+                <p class="text-sm text-slate-700 leading-relaxed mb-4">"Sangat membantu untuk rekap laba bersih. Dulu uang hasil jualan sering tercampur sama uang pribadi, sekarang tiap transaksi langsung kelihatan jelas modal dan untungnya."</p>
+                <div class="flex items-center gap-3 pt-3 border-t border-slate-100">
+                    <div class="w-9 h-9 rounded-full bg-sky-700 text-white flex items-center justify-center font-bold text-xs">DF</div>
+                    <div>
+                        <p class="text-sm font-bold text-slate-900">Dimas Febriansyah</p>
+                        <p class="text-xs text-slate-500">Usaha Konter & Aksesoris HP</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHECKOUT / PRICING CARD -->
+    <section id="checkout-section" class="py-16 sm:py-20 bg-slate-900 text-white">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6">
+            <div class="bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-emerald-500/60 rounded-3xl p-6 sm:p-10 shadow-2xl text-center relative overflow-hidden">
+                <span class="inline-block bg-emerald-500 text-slate-950 text-xs font-extrabold uppercase tracking-wider px-4 py-1.5 rounded-full mb-5">
+                    Promo Akses Penuh — Sekali Bayar
+                </span>
+
+                <h2 class="text-2xl sm:text-4xl font-extrabold mb-3">Sistem Stok & Kasir Toko Pintar</h2>
+                <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto mb-6">
+                    Miliki sistem pembukuan dan kasir modern untuk usaha Anda hari ini. Tanpa biaya langganan, tanpa batas jumlah barang, dan tanpa batas transaksi.
+                </p>
+
+                <div class="my-6">
+                    <span class="text-slate-400 line-through text-lg font-medium block">Harga Normal Rp249.000</span>
+                    <div class="flex items-baseline justify-center gap-1 mt-1">
+                        <span class="text-4xl sm:text-6xl font-extrabold text-emerald-400">Rp75.000</span>
+                        <span class="text-slate-400 text-sm font-medium">/ selamanya</span>
+                    </div>
+                </div>
+
+                <!-- Checklist Singkat -->
+                <div class="max-w-md mx-auto text-left space-y-2.5 text-sm text-slate-200 mb-8 bg-slate-950/50 p-5 rounded-2xl border border-slate-800">
+                    <div class="flex items-center gap-2.5">
+                        <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                        <span>Template Master Google Sheets Otomatis</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                        <span>Akses Web Dashboard Kasir (Mobile & Desktop)</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                        <span>Panduan Penggunaan Lengkap + Bantuan Admin</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                        <span>Pembayaran Aman via QRIS / E-Wallet / Transfer</span>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Utama -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+                    <a id="btn-checkout-main" href="#" onclick="handleCheckoutClick(event)" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto flex-1 py-4 px-6 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-base sm:text-lg rounded-2xl shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2">
+                        <span>Beli Sekarang via QRIS</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </a>
+                    <a id="btn-wa-consult" href="#" onclick="handleWaClick(event)" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto py-4 px-6 bg-slate-800 hover:bg-slate-700 text-white font-semibold text-base rounded-2xl border border-slate-700 transition flex items-center justify-center gap-2">
+                        <span>Tanya Admin (WA)</span>
+                    </a>
+                </div>
+
+                <p class="text-xs text-slate-400 mt-5">
+                    Akses file langsung dikirim otomatis ke email & layar Anda detik itu juga setelah pembayaran terkonfirmasi.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ SECTION -->
+    <section id="faq" class="py-16 sm:py-20 max-w-4xl mx-auto px-4 sm:px-6">
+        <div class="text-center mb-10">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Pertanyaan yang Sering Diajukan (FAQ)</h2>
+        </div>
+
+        <div class="space-y-4">
+            <details class="group bg-white border border-slate-200 rounded-2xl p-5 open:shadow-sm" open>
+                <summary class="font-bold text-slate-900 cursor-pointer flex items-center justify-between list-none">
+                    <span>Apakah benar tidak ada biaya bulanan sama sekali?</span>
+                    <span class="text-emerald-600 font-bold text-xl group-open:rotate-45 transition-transform">+</span>
+                </summary>
+                <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+                    Benar 100%. Sistem ini berjalan di atas akun Google Drive / Google Sheets pribadi Anda yang gratis dari Google. Anda cukup membeli paket sistem ini satu kali saja, dan bisa dipakai selamanya tanpa tagihan bulanan atau tahunan.
+                </p>
+            </details>
+
+            <details class="group bg-white border border-slate-200 rounded-2xl p-5 open:shadow-sm">
+                <summary class="font-bold text-slate-900 cursor-pointer flex items-center justify-between list-none">
+                    <span>Apakah bisa dibuka lewat HP Android atau iPhone?</span>
+                    <span class="text-emerald-600 font-bold text-xl group-open:rotate-45 transition-transform">+</span>
+                </summary>
+                <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+                    Sangat bisa. Anda bisa membuka Web Dashboard langsung dari browser HP (Chrome/Safari) maupun aplikasi Google Sheets gratis di HP Android dan iPhone. Data otomatis sinkron jika dibuka bersamaan oleh kasir dan pemilik toko.
+                </p>
+            </details>
+
+            <details class="group bg-white border border-slate-200 rounded-2xl p-5 open:shadow-sm">
+                <summary class="font-bold text-slate-900 cursor-pointer flex items-center justify-between list-none">
+                    <span>Bagaimana jika saya gaptek atau bingung cara pakainya?</span>
+                    <span class="text-emerald-600 font-bold text-xl group-open:rotate-45 transition-transform">+</span>
+                </summary>
+                <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+                    Tenang saja, di dalam paket sudah disertakan panduan langkah demi langkah yang sangat jelas. Jika masih menemui kendala saat menyalin template, Anda bisa langsung menghubungi WhatsApp Admin untuk dibantu sampai siap dipakai.
+                </p>
+            </details>
+
+            <details class="group bg-white border border-slate-200 rounded-2xl p-5 open:shadow-sm">
+                <summary class="font-bold text-slate-900 cursor-pointer flex items-center justify-between list-none">
+                    <span>Bagaimana cara menerima produk setelah saya membayar?</span>
+                    <span class="text-emerald-600 font-bold text-xl group-open:rotate-45 transition-transform">+</span>
+                </summary>
+                <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+                    Setelah Anda menyelesaikan pembayaran QRIS / Virtual Account di halaman checkout resmi, tombol akses menuju file master dan panduan akan langsung muncul otomatis serta dikirimkan ke alamat email yang Anda masukkan.
+                </p>
+            </details>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-950 text-slate-400 py-12 border-t border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6 text-sm">
+            <div class="text-center sm:text-left">
+                <p class="font-bold text-white text-base">TokoPintar Digital</p>
+                <p class="text-xs text-slate-500 mt-1">Solusi Sistem Kasir & Manajemen Stok UMKM Tanpa Biaya Bulanan.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-6 text-xs">
+                <a href="#demo" class="hover:text-white transition">Demo Sistem</a>
+                <a href="#perbandingan" class="hover:text-white transition">Perbandingan Biaya</a>
+                <a href="#faq" class="hover:text-white transition">Bantuan & FAQ</a>
+                <button onclick="openConfigModal()" class="text-emerald-400 hover:underline">Pengaturan Pemilik Web</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL PANEL KONFIGURASI PEMILIK WEB (ADMIN SETUP) -->
+    <div id="config-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Panel Setup Pemilik Web</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Isi data Anda lalu salin kode HTML siap upload ke GitHub/Cloudflare.</p>
+                </div>
+                <button onclick="closeConfigModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="space-y-4 mt-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp Admin (Awali 62, tanpa + atau spasi)</label>
+                    <input type="text" id="cfg-wa" placeholder="Contoh: 6281234567890" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-600">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Link Checkout Lynk.id / Mayar.id Anda</label>
+                    <input type="url" id="cfg-checkout" placeholder="Contoh: https://lynk.id/tokopintar/kasir-stok" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-600">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Brand / Toko Digital Anda</label>
+                    <input type="text" id="cfg-brand" placeholder="Contoh: TokoPintar Digital" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-600">
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-800 leading-relaxed">
+                    <strong>Cara Pakai:</strong> Setelah mengisi data di atas, klik <strong>"Terapkan & Salin Kode HTML Final"</strong>. Kode yang tersalin sudah otomatis tertanam link pembayaran dan nomor WhatsApp Anda, tinggal paste ke file <code>index.html</code> di GitHub Pages atau Cloudflare Pages.
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <button onclick="applyConfigOnly()" class="flex-1 py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm rounded-xl transition">
+                        Terapkan Preview
+                    </button>
+                    <button onclick="exportFinalHTML()" class="flex-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md transition">
+                        Terapkan & Salin Kode HTML Final
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // =========================================================================
+        // KONFIGURASI DEFAULT PEMILIK WEB (Bisa diubah lewat tombol Setup Admin)
+        // =========================================================================
+        let SITE_CONFIG = {
+            waNumber: "6281234567890",
+            checkoutUrl: "https://lynk.id/",
+            brandName: "TokoPintar Digital"
+        };
+
+        // =========================================================================
+        // DATA & LOGIKA DEMO INTERAKTIF KASIR & STOK
+        // =========================================================================
+        const initialProducts = [
+            { id: 1, name: "Kopi Arabika Gayo 250g", price: 85000, cost: 55000, stock: 18 },
+            { id: 2, name: "Madu Hutan Murni 500ml", price: 120000, cost: 80000, stock: 12 },
+            { id: 3, name: "Kripik Pisang Lumer Box", price: 35000, cost: 20000, stock: 4 },
+            { id: 4, name: "Teh Hijau Premium Tin", price: 65000, cost: 40000, stock: 15 }
+        ];
+
+        let demoProducts = JSON.parse(JSON.stringify(initialProducts));
+        let demoOmzet = 450000;
+        let demoLaba = 135000;
+        let demoTrxCount = 3;
+        let demoHistory = [
+            { time: "19:42", buyer: "Ibu Sari", item: "2x Madu Hutan Murni 500ml", total: 240000 },
+            { time: "18:15", buyer: "Mas Andi", item: "2x Kopi Arabika Gayo 250g", total: 170000 },
+            { time: "16:30", buyer: "Pelanggan Umum", item: "1x Kripik Pisang Lumer Box", total: 35000 }
+        ];
+        let lastReceiptText = "";
+
+        function formatRupiah(angka) {
+            return "Rp" + angka.toLocaleString("id-ID");
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById("toast-box");
+            const text = document.getElementById("toast-message");
+            text.textContent = msg;
+            box.classList.remove("translate-y-24", "opacity-0");
+            setTimeout(() => {
+                box.classList.add("translate-y-24", "opacity-0");
+            }, 3200);
+        }
+
+        function renderDemoSelect() {
+            const select = document.getElementById("demo-product-select");
+            select.innerHTML = "";
+            demoProducts.forEach(p => {
+                const opt = document.createElement("option");
+                opt.value = p.id;
+                opt.textContent = `${p.name} — ${formatRupiah(p.price)} (Stok: ${p.stock})`;
+                if (p.stock <= 0) opt.disabled = true;
+                select.appendChild(opt);
+            });
+            updateDemoPreviewPrice();
+        }
+
+        function updateDemoPreviewPrice() {
+            const prodId = parseInt(document.getElementById("demo-product-select").value);
+            const qty = Math.max(1, parseInt(document.getElementById("demo-qty").value) || 1);
+            const prod = demoProducts.find(p => p.id === prodId);
+            if (prod) {
+                document.getElementById("demo-subtotal").textContent = formatRupiah(prod.price * qty);
+            }
+        }
+
+        function renderDemoDashboard() {
+            document.getElementById("demo-omzet").textContent = formatRupiah(demoOmzet);
+            document.getElementById("demo-laba").textContent = formatRupiah(demoLaba);
+            document.getElementById("demo-trx-count").textContent = `${demoTrxCount} Transaksi`;
+
+            const lowStockCount = demoProducts.filter(p => p.stock <= 5).length;
+            document.getElementById("demo-low-stock").textContent = `${lowStockCount} Barang`;
+
+            // Render Tabel Stok
+            const tbody = document.getElementById("demo-stock-tbody");
+            tbody.innerHTML = "";
+            demoProducts.forEach(p => {
+                const profitUnit = p.price - p.cost;
+                let badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400">Aman</span>`;
+                if (p.stock === 0) {
+                    badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-400">Habis</span>`;
+                } else if (p.stock <= 5) {
+                    badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-400">Menipis</span>`;
+                }
+
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-slate-800/50 transition";
+                tr.innerHTML = `
+                    <td class="py-3 px-2 font-medium text-white">${p.name}</td>
+                    <td class="py-3 px-2 text-slate-300">${formatRupiah(p.price)}</td>
+                    <td class="py-3 px-2 text-emerald-400 font-medium">+${formatRupiah(profitUnit)}</td>
+                    <td class="py-3 px-2 text-center font-bold ${p.stock <= 5 ? 'text-amber-400' : 'text-white'}">${p.stock}</td>
+                    <td class="py-3 px-2 text-right">${badgeHtml}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Render Log Transaksi
+            const historyList = document.getElementById("demo-history-list");
+            historyList.innerHTML = "";
+            demoHistory.forEach(h => {
+                const div = document.createElement("div");
+                div.className = "flex items-center justify-between bg-slate-950/70 border border-slate-800/80 px-3 py-2 rounded-xl";
+                div.innerHTML = `
+                    <div>
+                        <span class="text-slate-400 mr-2">[${h.time}]</span>
+                        <span class="font-semibold text-white">${h.buyer}</span>
+                        <span class="text-slate-400"> — ${h.item}</span>
+                    </div>
+                    <span class="font-bold text-emerald-400">${formatRupiah(h.total)}</span>
+                `;
+                historyList.appendChild(div);
+            });
+        }
+
+        function generateReceipt(buyer, prodName, qty, total) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+            lastReceiptText = `*STRUK PEMBELIAN - TOKO PINTAR*\n` +
+                `Waktu: Hari ini, ${timeStr} WIB\n` +
+                `Pelanggan: ${buyer}\n` +
+                `--------------------------------\n` +
+                `${qty}x ${prodName}\n` +
+                `Total Bayar: *${formatRupiah(total)}*\n` +
+                `Status: LUNAS\n` +
+                `--------------------------------\n` +
+                `Terima kasih sudah berbelanja!`;
+            document.getElementById("demo-receipt-text").textContent = lastReceiptText;
+        }
+
+        function processDemoTransaction() {
+            const prodId = parseInt(document.getElementById("demo-product-select").value);
+            const qty = Math.max(1, parseInt(document.getElementById("demo-qty").value) || 1);
+            const buyer = document.getElementById("demo-buyer").value.trim() || "Pelanggan";
+            const prod = demoProducts.find(p => p.id === prodId);
+
+            if (!prod) return;
+            if (prod.stock < qty) {
+                showToast(`Stok ${prod.name} tersisa ${prod.stock} unit!`);
+                return;
+            }
+
+            const total = prod.price * qty;
+            const profit = (prod.price - prod.cost) * qty;
+
+            prod.stock -= qty;
+            demoOmzet += total;
+            demoLaba += profit;
+            demoTrxCount += 1;
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+            demoHistory.unshift({
+                time: timeStr,
+                buyer: buyer,
+                item: `${qty}x ${prod.name}`,
+                total: total
+            });
+
+            generateReceipt(buyer, prod.name, qty, total);
+            renderDemoSelect();
+            renderDemoDashboard();
+            showToast(`Transaksi berhasil! Stok ${prod.name} otomatis berkurang.`);
+        }
+
+        function copyDemoReceipt() {
+            const textToCopy = document.getElementById("demo-receipt-text").textContent;
+            const tempArea = document.createElement("textarea");
+            tempArea.value = textToCopy;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempArea);
+            showToast("Struk WhatsApp berhasil disalin! Siap paste ke chat pembeli.");
+        }
+
+        function resetDemoData() {
+            demoProducts = JSON.parse(JSON.stringify(initialProducts));
+            demoOmzet = 450000;
+            demoLaba = 135000;
+            demoTrxCount = 3;
+            demoHistory = [
+                { time: "19:42", buyer: "Ibu Sari", item: "2x Madu Hutan Murni 500ml", total: 240000 },
+                { time: "18:15", buyer: "Mas Andi", item: "2x Kopi Arabika Gayo 250g", total: 170000 },
+                { time: "16:30", buyer: "Pelanggan Umum", item: "1x Kripik Pisang Lumer Box", total: 35000 }
+            ];
+            renderDemoSelect();
+            renderDemoDashboard();
+            generateReceipt("Pak Budi (Pelanggan)", "Kopi Arabika Gayo 250g", 1, 85000);
+            showToast("Data demo dikembalikan ke kondisi awal.");
+        }
+
+        // =========================================================================
+        // LOGIKA CHECKOUT, WHATSAPP & PANEL SETUP PEMILIK WEB
+        // =========================================================================
+        function syncConfigToLinks() {
+            const checkoutBtn = document.getElementById("btn-checkout-main");
+            const waBtn = document.getElementById("btn-wa-consult");
+
+            checkoutBtn.href = SITE_CONFIG.checkoutUrl;
+
+            const waMessage = encodeURIComponent("Halo Admin, saya tertarik dengan Sistem Stok & Kasir Toko Pintar (Rp75.000). Boleh tanya info detailnya?");
+            waBtn.href = `https://wa.me/${SITE_CONFIG.waNumber}?text=${waMessage}`;
+        }
+
+        function handleCheckoutClick(e) {
+            if (!SITE_CONFIG.checkoutUrl || SITE_CONFIG.checkoutUrl === "https://lynk.id/") {
+                e.preventDefault();
+                showToast("Tip Admin: Isi link Lynk.id / Mayar.id Anda di menu 'Setup Admin' pojok kanan atas.");
+            }
+        }
+
+        function handleWaClick(e) {
+            if (SITE_CONFIG.waNumber === "6281234567890") {
+                e.preventDefault();
+                showToast("Tip Admin: Isi Nomor WhatsApp Anda di menu 'Setup Admin' pojok kanan atas.");
+            }
+        }
+
+        function openConfigModal() {
+            document.getElementById("cfg-wa").value = SITE_CONFIG.waNumber;
+            document.getElementById("cfg-checkout").value = SITE_CONFIG.checkoutUrl;
+            document.getElementById("cfg-brand").value = SITE_CONFIG.brandName;
+            document.getElementById("config-modal").classList.remove("hidden");
+        }
+
+        function closeConfigModal() {
+            document.getElementById("config-modal").classList.add("hidden");
+        }
+
+        function readConfigInputs() {
+            const wa = document.getElementById("cfg-wa").value.trim().replace(/[^0-9]/g, "");
+            const checkout = document.getElementById("cfg-checkout").value.trim();
+            const brand = document.getElementById("cfg-brand").value.trim();
+
+            if (wa) SITE_CONFIG.waNumber = wa;
+            if (checkout) SITE_CONFIG.checkoutUrl = checkout;
+            if (brand) SITE_CONFIG.brandName = brand;
+
+            syncConfigToLinks();
+        }
+
+        function applyConfigOnly() {
+            readConfigInputs();
+            closeConfigModal();
+            showToast("Pengaturan berhasil diterapkan pada preview halaman ini!");
+        }
+
+        function exportFinalHTML() {
+            readConfigInputs();
+
+            // Ambil keseluruhan HTML dokumen saat ini dan perbarui objek SITE_CONFIG di dalamnya
+            let fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const configPattern = /let SITE_CONFIG = \{[\s\S]*?\};/;
+            const newConfigStr = `let SITE_CONFIG = {\n            waNumber: "${SITE_CONFIG.waNumber}",\n            checkoutUrl: "${SITE_CONFIG.checkoutUrl}",\n            brandName: "${SITE_CONFIG.brandName}"\n        };`;
+
+            fullHtml = fullHtml.replace(configPattern, newConfigStr);
+
+            const tempArea = document.createElement("textarea");
+            tempArea.value = fullHtml;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempArea);
+
+            closeConfigModal();
+            showToast("Kode HTML final berhasil disalin! Siap paste ke GitHub Pages / Cloudflare Pages.");
+        }
+
+        // Inisialisasi saat halaman selesai dimuat
+        window.addEventListener("DOMContentLoaded", () => {
+            renderDemoSelect();
+            renderDemoDashboard();
+            generateReceipt("Pak Budi (Pelanggan)", "Kopi Arabika Gayo 250g", 1, 85000);
+            syncConfigToLinks();
+        });
+    </script>
+</body>
+</html>
